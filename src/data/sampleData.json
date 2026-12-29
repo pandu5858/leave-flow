@@ -1,0 +1,34 @@
+{
+  "leaveTypes": [
+    { "id": "annual", "label": "Annual", "defaultAllowance": 20 },
+    { "id": "sick", "label": "Sick", "defaultAllowance": 10 },
+    { "id": "personal", "label": "Personal", "defaultAllowance": 3 },
+    { "id": "unpaid", "label": "Unpaid", "defaultAllowance": 30 }
+  ],
+  "users": [
+    { "id": "m1", "name": "Sarah Chen", "role": "manager", "title": "Engineering Manager", "department": "Engineering", "managerId": null },
+    { "id": "e1", "name": "Priya Patel", "role": "employee", "title": "Software Engineer", "department": "Engineering", "managerId": "m1" },
+    { "id": "e2", "name": "Liam Walsh", "role": "employee", "title": "QA Engineer", "department": "Engineering", "managerId": "m1" },
+    { "id": "e3", "name": "Mei Tanaka", "role": "employee", "title": "Product Designer", "department": "Engineering", "managerId": "m1" },
+    { "id": "e4", "name": "Omar Haddad", "role": "employee", "title": "Backend Engineer", "department": "Engineering", "managerId": "m1" },
+    { "id": "m2", "name": "David Okafor", "role": "manager", "title": "Operations Manager", "department": "Operations", "managerId": null },
+    { "id": "e5", "name": "Emma Brooks", "role": "employee", "title": "Operations Analyst", "department": "Operations", "managerId": "m2" },
+    { "id": "e6", "name": "Lucas Silva", "role": "employee", "title": "Logistics Coordinator", "department": "Operations", "managerId": "m2" },
+    { "id": "e7", "name": "Aisha Bello", "role": "employee", "title": "Team Assistant", "department": "Operations", "managerId": "m2" },
+    { "id": "e8", "name": "Noah Fischer", "role": "employee", "title": "Warehouse Lead", "department": "Operations", "managerId": "m2" }
+  ],
+  "requests": [
+    { "id": "r1", "userId": "e1", "typeId": "annual", "startDate": "2025-03-10", "endDate": "2025-03-14", "days": 5, "reason": "Family trip", "status": "approved", "submittedOn": "2025-02-20", "decisionNote": null },
+    { "id": "r2", "userId": "e1", "typeId": "sick", "startDate": "2025-04-02", "endDate": "2025-04-02", "days": 1, "reason": "Flu", "status": "approved", "submittedOn": "2025-04-02", "decisionNote": null },
+    { "id": "r3", "userId": "e2", "typeId": "annual", "startDate": "2025-05-19", "endDate": "2025-05-23", "days": 5, "reason": "Spring holiday", "status": "pending", "submittedOn": "2025-05-01", "decisionNote": null },
+    { "id": "r4", "userId": "e3", "typeId": "personal", "startDate": "2025-05-06", "endDate": "2025-05-06", "days": 1, "reason": "Personal appointment", "status": "rejected", "submittedOn": "2025-04-28", "decisionNote": "Sprint review that day" },
+    { "id": "r5", "userId": "e4", "typeId": "annual", "startDate": "2025-06-16", "endDate": "2025-06-27", "days": 10, "reason": "Summer break", "status": "pending", "submittedOn": "2025-05-10", "decisionNote": null },
+    { "id": "r6", "userId": "e5", "typeId": "sick", "startDate": "2025-04-14", "endDate": "2025-04-15", "days": 2, "reason": "Dental surgery", "status": "approved", "submittedOn": "2025-04-10", "decisionNote": null },
+    { "id": "r7", "userId": "e6", "typeId": "unpaid", "startDate": "2025-07-01", "endDate": "2025-07-03", "days": 3, "reason": "Moving house", "status": "pending", "submittedOn": "2025-06-05", "decisionNote": null },
+    { "id": "r8", "userId": "e7", "typeId": "annual", "startDate": "2025-08-04", "endDate": "2025-08-08", "days": 5, "reason": "Holiday", "status": "approved", "submittedOn": "2025-06-20", "decisionNote": null },
+    { "id": "r9", "userId": "e8", "typeId": "personal", "startDate": "2025-03-24", "endDate": "2025-03-24", "days": 1, "reason": "Child's school event", "status": "approved", "submittedOn": "2025-03-10", "decisionNote": null },
+    { "id": "r10", "userId": "e2", "typeId": "sick", "startDate": "2025-02-10", "endDate": "2025-02-11", "days": 2, "reason": "Cold", "status": "cancelled", "submittedOn": "2025-02-08", "decisionNote": null },
+    { "id": "r11", "userId": "e3", "typeId": "annual", "startDate": "2025-09-01", "endDate": "2025-09-05", "days": 5, "reason": "Late summer trip", "status": "pending", "submittedOn": "2025-07-15", "decisionNote": null },
+    { "id": "r12", "userId": "e5", "typeId": "annual", "startDate": "2025-12-22", "endDate": "2025-12-31", "days": 10, "reason": "Christmas break", "status": "approved", "submittedOn": "2025-11-02", "decisionNote": null }
+  ]
+}
