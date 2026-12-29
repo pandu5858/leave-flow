@@ -6,13 +6,29 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppShell, type NavItem } from "@/components/layout/AppShell";
 import { DemoBadge } from "@/components/DemoBadge";
 import { UserSwitcher } from "@/components/UserSwitcher";
-import { Home } from "@/lib/icons";
+import { Calendar, FileText, Home, Inbox } from "@/lib/icons";
+import { useCurrentUser } from "@/lib/leaveStore";
+import type { LeaveUser } from "@/lib/types";
 import Index from "./pages/Index";
+import EmployeeDashboard from "./pages/EmployeeDashboard";
+import ManagerDashboard from "./pages/ManagerDashboard";
+import TeamCalendarPage from "./pages/TeamCalendar";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-const nav: NavItem[] = [{ label: "Home", href: "/", icon: Home }];
+const navFor = (user: LeaveUser | null): NavItem[] => {
+  if (!user) return [{ label: "Home", href: "/", icon: Home }];
+  return user.role === "manager"
+    ? [
+        { label: "Approvals", href: "/manager", icon: Inbox },
+        { label: "Team calendar", href: "/calendar", icon: Calendar },
+      ]
+    : [
+        { label: "My leave", href: "/leave", icon: FileText },
+        { label: "Team calendar", href: "/calendar", icon: Calendar },
+      ];
+};
 
 const LeaveFlowLogo = () => (
   <svg
@@ -48,29 +64,36 @@ const LeaveFlowLogo = () => (
   </svg>
 );
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AppShell
-          layout="sidebar"
-          appName="LeaveFlow"
-          logo={<LeaveFlowLogo />}
-          nav={nav}
-          footer={<UserSwitcher />}
-          topBar={<DemoBadge />}
-        >
-          <Routes>
-            <Route path="/" element={<Index />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AppShell>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const user = useCurrentUser();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppShell
+            layout="sidebar"
+            appName="LeaveFlow"
+            logo={<LeaveFlowLogo />}
+            nav={navFor(user)}
+            footer={<UserSwitcher />}
+            topBar={<DemoBadge />}
+          >
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/leave" element={<EmployeeDashboard />} />
+              <Route path="/manager" element={<ManagerDashboard />} />
+              <Route path="/calendar" element={<TeamCalendarPage />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AppShell>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
