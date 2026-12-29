@@ -1,51 +1,47 @@
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "@/lib/icons";
+import { Card, CardContent } from "@/components/ui/card";
 import {
+  formatDate,
   nameOf,
   requests,
   toIsoDate,
   users,
 } from "@/lib/leaveStore";
-import { cn } from "@/lib/utils";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function startOfCurrentMonth(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 1);
+}
 
 export function TeamCalendar() {
   const all = requests.use();
   const people = users.use();
-  const [month, setMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
+  const [month, setMonth] = useState(startOfCurrentMonth);
 
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  const leadingBlanks = month.getDay();
-  const monthLabel = month.toLocaleDateString("en-GB", {
-    month: "long",
-    year: "numeric",
-  });
+  const leadingBlanks = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+  const isoFor = (day: number) => toIsoDate(new Date(year, monthIndex, day));
 
-  const visible = all.filter(
-    (r) => r.status === "approved" || r.status === "pending",
+  const active = all.filter((r) => r.status === "pending" || r.status === "approved");
+  const monthHasLeave = active.some(
+    (r) => r.startDate <= isoFor(daysInMonth) && r.endDate >= isoFor(1),
   );
-  const firstIso = toIsoDate(new Date(year, monthIndex, 1));
-  const lastIso = toIsoDate(new Date(year, monthIndex, daysInMonth));
-  const monthHasLeave = visible.some(
-    (r) => r.startDate <= lastIso && r.endDate >= firstIso,
-  );
-
-  const entriesOn = (day: number) => {
-    const iso = toIsoDate(new Date(year, monthIndex, day));
-    return visible.filter((r) => r.startDate <= iso && iso <= r.endDate);
-  };
 
   const cells: (number | null)[] = [
     ...Array.from({ length: leadingBlanks }, () => null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
+
+  const monthLabel = month.toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="space-y-4">
@@ -58,7 +54,7 @@ export function TeamCalendar() {
         >
           <ChevronLeft className="size-4" />
         </Button>
-        <p className="font-semibold">{monthLabel}</p>
+        <h3 className="text-lg font-semibold">{monthLabel}</h3>
         <Button
           variant="outline"
           size="icon"
@@ -69,49 +65,60 @@ export function TeamCalendar() {
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-card">
-        <div className="grid min-w-[640px] grid-cols-7 gap-px bg-border">
+      <div className="overflow-x-auto rounded-lg border">
+        <div className="grid min-w-[640px] grid-cols-7 bg-muted/40 text-center text-xs font-medium text-muted-foreground">
           {WEEKDAYS.map((day) => (
-            <div
-              key={day}
-              className="bg-muted/40 p-2 text-center text-xs font-medium text-muted-foreground"
-            >
+            <div key={day} className="border-b px-2 py-2">
               {day}
             </div>
           ))}
-          {cells.map((day, index) =>
-            day === null ? (
-              <div key={`blank-${index}`} className="min-h-24 bg-muted/20" />
-            ) : (
-              <div key={day} className="min-h-24 bg-card p-2">
-                <p className="text-xs font-medium">{day}</p>
-                <ul className="mt-1 space-y-1">
-                  {entriesOn(day).map((r) => (
-                    <li
-                      key={r.id}
-                      className={cn(
-                        "truncate rounded px-1 text-[11px]",
-                        r.status === "approved"
-                          ? "bg-[#eceff8] text-primary"
-                          : "italic text-muted-foreground",
-                      )}
-                    >
-                      {nameOf(people, r.userId)}
-                      {r.status === "pending" ? " (pending)" : ""}
-                    </li>
-                  ))}
-                </ul>
+        </div>
+        <div className="grid min-w-[640px] grid-cols-7">
+          {cells.map((day, index) => {
+            if (day === null) {
+              return <div key={`blank-${index}`} className="min-h-24 border-b border-r bg-muted/20" />;
+            }
+            const iso = isoFor(day);
+            const entries = active.filter((r) => r.startDate <= iso && r.endDate >= iso);
+            return (
+              <div key={iso} className="min-h-24 space-y-1 border-b border-r p-1.5">
+                <span className="text-xs font-medium text-muted-foreground">{day}</span>
+                {entries.map((r) => (
+                  <div
+                    key={r.id}
+                    title={`${nameOf(people, r.userId)} · ${r.status} · ${formatDate(r.startDate)} – ${formatDate(r.endDate)}`}
+                    className={
+                      r.status === "approved"
+                        ? "truncate rounded bg-[#31439b] px-1.5 py-0.5 text-[11px] text-white"
+                        : "truncate rounded border border-dashed border-[#31439b] bg-[#eceff8] px-1.5 py-0.5 text-[11px] text-[#31439b]"
+                    }
+                  >
+                    {nameOf(people, r.userId)}
+                  </div>
+                ))}
               </div>
-            ),
-          )}
+            );
+          })}
         </div>
       </div>
 
       {monthHasLeave ? null : (
-        <p className="text-sm text-muted-foreground">
-          No leave is scheduled for {monthLabel}.
-        </p>
+        <Card>
+          <CardContent className="py-6 text-center text-sm text-muted-foreground">
+            No leave is scheduled for {monthLabel}.
+          </CardContent>
+        </Card>
       )}
+
+      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <span className="size-3 rounded bg-[#31439b]" /> Approved
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="size-3 rounded border border-dashed border-[#31439b] bg-[#eceff8]" />
+          Pending
+        </span>
+      </div>
     </div>
   );
 }

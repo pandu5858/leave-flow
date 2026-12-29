@@ -2,8 +2,8 @@ import { Navigate } from "react-router-dom";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/layout/Section";
-import { ApplyLeaveForm } from "@/components/leave/ApplyLeaveForm";
 import { BalanceCards } from "@/components/leave/BalanceCards";
+import { ApplyLeaveForm } from "@/components/leave/ApplyLeaveForm";
 import { LeaveHistory } from "@/components/leave/LeaveHistory";
 import { useCurrentUser } from "@/lib/leaveStore";
 
@@ -15,25 +15,19 @@ const EmployeeDashboard = () => {
   return (
     <PageContainer>
       <PageHeader
-        title="My leave"
-        description={`Balances, requests and history for ${user.name}.`}
+        title={`Hello, ${user.name.split(" ")[0]}`}
+        description="Check your leave balance, apply for time off and track your requests."
       />
-      <Section
-        title="Leave balance"
-        description="Days left in each leave type."
-      >
-        <BalanceCards userId={user.id} />
+      <Section title="Leave balance">
+        <BalanceCards user={user} />
       </Section>
-      <Section
-        title="Apply for leave"
-        description="Requests are sent to your manager for approval."
-      >
-        <div id="apply">
-          <ApplyLeaveForm userId={user.id} />
-        </div>
-      </Section>
-      <Section title="Leave history" description="All your requests, newest first.">
-        <LeaveHistory userId={user.id} />
+      <section id="apply-leave" className="scroll-mt-6">
+        <Section title="Apply">
+          <ApplyLeaveForm user={user} />
+        </Section>
+      </section>
+      <Section title="Leave history">
+        <LeaveHistory user={user} />
       </Section>
     </PageContainer>
   );
